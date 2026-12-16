@@ -5,13 +5,15 @@ import {
   relTime, fmtDate, toLocalInput, initials,
 } from './utils.js'
 import DashboardView from './Dashboard.jsx'
-import { exportExcel } from './exportExcel.js'
+import { exportExcel, saveFile } from './exportExcel.js'
+import CalendarView, { buildIcs } from './Calendar.jsx'
 import { initDesktop, setBadge, notify, notifyState, requestNotify, installOffer, doInstall, onPwaInstallable, pwaInstall } from './desktop.js'
 
 const VIEWS = [
   { id: 'dash', label: 'Dashboard' },
   { id: 'todo', label: 'รายการงาน' },
   { id: 'things', label: 'Things to do' },
+  { id: 'cal', label: 'ปฏิทิน' },
   { id: 'board', label: 'บอร์ด' },
   { id: 'people', label: 'ผู้รับผิดชอบ' },
   { id: 'alerts', label: 'แจ้งเตือน' },
@@ -149,7 +151,12 @@ export default function App() {
     if (r === 'saved') toast('ส่งออกไฟล์ Excel แล้ว')
     else if (r === 'failed') toast('ส่งออกไม่สำเร็จ ลองเปิดแอปในเบราว์เซอร์บนคอมพิวเตอร์', { kind: 'bad' })
   }
-  const ctx = { doExport, things, tasks, members, memberById, now, saveTask, deleteTask, setStatus, setEditing, save, remove, toast }
+  const doExportIcs = async () => {
+    const r = await saveFile('project-tracker.ics', buildIcs(tasks, memberById), 'text/calendar')
+    if (r === 'saved') toast('ส่งออกปฏิทินแล้ว นำเข้าใน Google Calendar หรือ Outlook ได้')
+    else if (r === 'failed') toast('ส่งออกไม่สำเร็จ', { kind: 'bad' })
+  }
+  const ctx = { doExportIcs, doExport, things, tasks, members, memberById, now, saveTask, deleteTask, setStatus, setEditing, save, remove, toast }
 
   return (
     <div className="app">
@@ -198,6 +205,7 @@ export default function App() {
             {view === 'todo' && <TodoView {...ctx} />}
             {view === 'dash' && <DashboardView {...ctx} />}
             {view === 'things' && <ThingsView {...ctx} />}
+            {view === 'cal' && <CalendarView {...ctx} />}
             {view === 'board' && <BoardView {...ctx} />}
             {view === 'people' && <PeopleView {...ctx} />}
             {view === 'alerts' && <AlertsView {...ctx} alerts={alerts} />}

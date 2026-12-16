@@ -93,18 +93,21 @@ export function buildWorkbook({ tasks, members, things, now = Date.now(), days =
 export async function exportExcel(data) {
   const wb = buildWorkbook(data)
   const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array', cellDates: true })
-  const filename = `project-tracker-${keyOf(new Date())}.xlsx`
-  // ใน Claude Artifact ใช้ความสามารถ downloads; เมื่อรันเองใช้การดาวน์โหลดของเบราว์เซอร์
+  return saveFile(`project-tracker-${keyOf(new Date())}.xlsx`, buf, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+}
+
+// บันทึกไฟล์: ใน Claude Artifact ใช้ความสามารถ downloads; เมื่อรันเองใช้การดาวน์โหลดของเบราว์เซอร์
+export async function saveFile(filename, data, type) {
   let dl = null
   if (window.claude && typeof window.claude.use === 'function') {
     try { dl = await window.claude.use('downloads') } catch {}
   }
   if (dl) {
-    try { await dl.save({ filename, data: new Blob([buf]) }); return 'saved' }
+    try { await dl.save({ filename, data: new Blob([data]) }); return 'saved' }
     catch (e) { return e && e.code === 'declined' ? 'declined' : 'failed' }
   }
   if (window.claude) return 'failed'
-  const url = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
+  const url = URL.createObjectURL(new Blob([data], { type }))
   const a = document.createElement('a')
   a.href = url; a.download = filename
   document.body.appendChild(a); a.click(); a.remove()

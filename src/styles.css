@@ -294,3 +294,51 @@ td.late { color: var(--claret); font-weight: 600 }
 .swatch:has(input:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px }
 .rep { display: flex; gap: 18px; flex-wrap: wrap }
 fieldset:disabled .rep { opacity: .5 }
+
+/* calendar */
+.cbar { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px }
+.ctitle { font: 600 clamp(20px, 3vw, 28px)/1.2 var(--font); margin: 0 6px; min-width: 8em; text-align: center }
+.segm { display: flex; background: var(--band); border-radius: 999px; padding: 3px }
+.segm button { border: 0; background: transparent; min-height: 38px; padding: 0 16px; white-space: nowrap; flex: none }
+.segm button.on { background: var(--navy); color: #fff }
+.cwrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start }
+@media (max-width: 900px) { .cwrap { grid-template-columns: minmax(0, 1fr) } }
+.cgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px }
+.wd { text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); padding: 4px 0 }
+.day { background: var(--card); border-radius: 10px; min-height: 108px; padding: 4px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; border: 2px solid transparent }
+.cgrid.week .day { min-height: 320px }
+.day.out { opacity: .45 }
+.day.sel { border-color: var(--navy) }
+:root[data-theme=dark] .day.sel { border-color: var(--yellow) }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .day.sel { border-color: var(--yellow) } }
+.day.over { border-color: var(--yellow); background: var(--soft-amber) }
+.dnum { all: unset; cursor: pointer; font-weight: 600; font-size: 14px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50% }
+.dnum:focus-visible { outline: 3px solid var(--teal) }
+.day.today .dnum { background: var(--yellow); color: var(--navy) }
+.chips { display: grid; gap: 3px }
+.chip-t { all: unset; box-sizing: border-box; display: flex; gap: 4px; align-items: center; font-size: 12px; line-height: 1.3; padding: 3px 6px; border-radius: 6px; background: var(--band); border-left: 3px solid var(--line); cursor: grab; min-width: 0 }
+.chip-t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.cgrid.week .chip-t span { white-space: normal; overflow-wrap: anywhere }
+.chip-t i { width: 8px; height: 8px; border-radius: 50%; flex: none }
+.chip-t.p-high { border-left-color: var(--claret) }
+.chip-t.p-medium { border-left-color: var(--yellow) }
+.chip-t.late { background: var(--soft-claret); color: var(--claret); font-weight: 600 }
+.chip-t.isdone { opacity: .55; text-decoration: line-through }
+.chip-t:focus-visible { outline: 2px solid var(--teal) }
+.more { font-size: 12px; color: var(--muted); padding-left: 4px }
+.cside { background: var(--card); border-radius: 16px; padding: 14px; display: grid; gap: 10px; position: sticky; top: 12px }
+.cside h3 { font: 600 17px/1.3 var(--font); margin: 0 }
+.cside .nd { margin-top: 8px }
+.cside .mini button { flex-direction: column; align-items: flex-start; gap: 2px }
+.primary.full { width: 100% }
+@media (max-width: 600px) {
+  .day { min-height: 64px; padding: 2px }
+  .chip-t span { display: none }
+  .chip-t { padding: 0; height: 8px; border-left-width: 0; background: var(--s-ontime) }
+  .chip-t.late { background: var(--s-over) }
+  .chip-t i { display: none }
+  .chips { grid-template-columns: repeat(auto-fill, minmax(8px, 1fr)) }
+  .cgrid.week .day { min-height: 140px }
+  .cgrid.week .chip-t { height: auto; padding: 2px 4px; background: var(--band); border-left-width: 3px }
+  .cgrid.week .chip-t span { display: block; font-size: 11px }
+}
