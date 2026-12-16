@@ -1,6 +1,6 @@
 {
-  "name": "ติดตามงานโปรเจกต์",
-  "short_name": "ติดตามงาน",
+  "name": "TaskPulse",
+  "short_name": "TaskPulse",
   "description": "To-do list, การแจ้งเตือน และการมอบหมายงานของทีม",
   "start_url": "./",
   "scope": "./",

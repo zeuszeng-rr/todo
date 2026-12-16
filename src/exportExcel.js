@@ -93,7 +93,7 @@ export function buildWorkbook({ tasks, members, things, now = Date.now(), days =
 export async function exportExcel(data) {
   const wb = buildWorkbook(data)
   const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'array', cellDates: true })
-  return saveFile(`project-tracker-${keyOf(new Date())}.xlsx`, buf, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+  return saveFile(`taskpulse-${keyOf(new Date())}.xlsx`, buf, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 }
 
 // บันทึกไฟล์: ใน Claude Artifact ใช้ความสามารถ downloads; เมื่อรันเองใช้การดาวน์โหลดของเบราว์เซอร์

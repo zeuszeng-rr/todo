@@ -1,5 +1,5 @@
 // Service worker แบบง่าย: เก็บหน้าแอปไว้ใช้งานออฟไลน์ (network-first)
-const CACHE = 'pm-tracker-v1'
+const CACHE = 'taskpulse-v1'
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png'])))
   self.skipWaiting()

@@ -152,7 +152,7 @@ export default function App() {
     else if (r === 'failed') toast('ส่งออกไม่สำเร็จ ลองเปิดแอปในเบราว์เซอร์บนคอมพิวเตอร์', { kind: 'bad' })
   }
   const doExportIcs = async () => {
-    const r = await saveFile('project-tracker.ics', buildIcs(tasks, memberById), 'text/calendar')
+    const r = await saveFile('taskpulse.ics', buildIcs(tasks, memberById), 'text/calendar')
     if (r === 'saved') toast('ส่งออกปฏิทินแล้ว นำเข้าใน Google Calendar หรือ Outlook ได้')
     else if (r === 'failed') toast('ส่งออกไม่สำเร็จ', { kind: 'bad' })
   }
@@ -164,9 +164,9 @@ export default function App() {
         <div className="wrap">
           <div className="titlebar">
             <div>
-              <h1>ติดตามงานโปรเจกต์</h1>
+              <h1>TaskPulse</h1>
               <p className="sub">
-                {store ? (store.mode === 'shared' ? 'ข้อมูลแชร์กับทุกคนที่เปิดหน้านี้ อัปเดตแบบสด' : store.mode === 'server' ? 'เชื่อมต่อเซิร์ฟเวอร์ของทีม ข้อมูลอัปเดตแบบสด' : 'บันทึกไว้ในเบราว์เซอร์นี้') : 'กำลังเชื่อมต่อ…'}
+                ติดตามงานโปรเจกต์ · {store ? (store.mode === 'shared' ? 'ข้อมูลแชร์กับทุกคนที่เปิดหน้านี้ อัปเดตแบบสด' : store.mode === 'server' ? 'เชื่อมต่อเซิร์ฟเวอร์ของทีม ข้อมูลอัปเดตแบบสด' : 'บันทึกไว้ในเบราว์เซอร์นี้') : 'กำลังเชื่อมต่อ…'}
               </p>
             </div>
             <div className="actions">

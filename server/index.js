@@ -1,4 +1,4 @@
-// Project Tracker server: REST API + SQLite + อีเมลแจ้งเตือน + เสิร์ฟหน้าแอป React
+// TaskPulse server: REST API + SQLite + อีเมลแจ้งเตือน + เสิร์ฟหน้าแอป React
 import express from 'express'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -24,7 +24,7 @@ if (env.APP_PASSWORD) {
     const [, b64] = (req.headers.authorization || '').split(' ')
     const pass = b64 ? Buffer.from(b64, 'base64').toString().split(':').slice(1).join(':') : ''
     if (pass === env.APP_PASSWORD) return next()
-    res.set('WWW-Authenticate', 'Basic realm="Project Tracker"').status(401).send('ต้องใส่รหัสผ่าน')
+    res.set('WWW-Authenticate', 'Basic realm="TaskPulse"').status(401).send('ต้องใส่รหัสผ่าน')
   })
 }
 
@@ -76,7 +76,7 @@ app.post('/api/test-email', async (req, res) => {
   const to = req.body?.to || env.MANAGER_EMAIL
   if (!to) return res.status(400).json({ error: 'ระบุ to หรือ MANAGER_EMAIL' })
   try {
-    const ok = await mailer.send(to, 'ทดสอบการส่งอีเมลจากระบบติดตามงาน', '<p>ถ้าคุณเห็นอีเมลนี้ แปลว่าตั้งค่า SMTP ถูกต้องแล้ว</p>')
+    const ok = await mailer.send(to, 'ทดสอบการส่งอีเมลจาก TaskPulse', '<p>ถ้าคุณเห็นอีเมลนี้ แปลว่าตั้งค่า SMTP ถูกต้องแล้ว</p>')
     res.json({ ok, configured: mailer.configured })
   } catch (e) { res.status(500).json({ error: e.message }) }
 })
@@ -103,7 +103,7 @@ if (existsSync(dist)) {
 
 const port = Number(env.PORT || 3000)
 app.listen(port, () => {
-  console.log(`Project Tracker: http://localhost:${port}  (TZ=${env.TZ}, email ${mailer.configured ? 'on' : 'off: ยังไม่ได้ตั้งค่า SMTP'})`)
+  console.log(`TaskPulse: http://localhost:${port}  (TZ=${env.TZ}, email ${mailer.configured ? 'on' : 'off: ยังไม่ได้ตั้งค่า SMTP'})`)
   if (mailer.configured) mailer.verify().then(() => console.log('[mail] SMTP พร้อมใช้งาน')).catch(e => console.error('[mail] เชื่อมต่อ SMTP ไม่ได้:', e.message))
 })
 startScheduler({ db, mailer, env })
