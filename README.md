@@ -8,6 +8,36 @@
 4. **Things to do** – รายการสิ่งที่ต้องทำแบบเบา ๆ แบ่งเป็น วันนี้ / พรุ่งนี้ / สัปดาห์นี้ / สักวัน แปลงเป็นงานโปรเจกต์ได้ในคลิกเดียว
 5. **Dashboard** – สรุปงานคงค้างรายวัน: งานค้าง เลยกำหนด ครบกำหนดวันนี้ เสร็จวันนี้ กราฟย้อนหลัง 7/14/30 วัน แยกตามผู้รับผิดชอบ และปุ่มคัดลอกสรุปไปวางใน LINE/อีเมล
 6. **Export Excel** – ปุ่มที่หัวแอปและในหน้า Dashboard ได้ไฟล์ .xlsx 4 ชีต: งานทั้งหมด, สรุปรายวัน (30 วัน), ผู้รับผิดชอบ, Things to do
+7. **จัดการคน** – เพิ่ม/แก้ไข/ลบสมาชิก ตั้งชื่อ ตำแหน่ง อีเมล สีประจำตัว และเปิด/ปิดอีเมลแจ้งเตือนรายคน
+8. **อีเมลแจ้งเตือน** (ต้องรันโหมดเซิร์ฟเวอร์) – อีเมลเมื่อได้รับมอบหมายงาน, เตือนล่วงหน้าตามที่ตั้งไว้ในงาน, แจ้งเมื่องานเลยกำหนด, สรุปงานค้างรายวันให้แต่ละคน และสรุปทั้งทีมให้หัวหน้า
+
+## โหมดเซิร์ฟเวอร์ (ข้อมูลกลางของทีม + อีเมลแจ้งเตือน)
+โฟลเดอร์ `server/` เป็น Node.js (Express + SQLite ในตัว + nodemailer) เสิร์ฟทั้ง API และหน้าแอป หน้าแอปจะตรวจเจอเซิร์ฟเวอร์เองและเปลี่ยนไปใช้ข้อมูลกลางอัตโนมัติ
+
+**รันด้วย Docker (แนะนำ)**
+```bash
+cp server/.env.example server/.env   # ใส่ค่า SMTP, MANAGER_EMAIL, APP_URL
+docker compose up -d --build         # เปิด http://localhost:3000
+```
+
+**รันเอง (Node 22.5 ขึ้นไป)**
+```bash
+npm install && npm run build
+cd server && npm install && cp .env.example .env && npm start
+```
+
+**ทดสอบอีเมล**
+```bash
+curl -X POST http://localhost:3000/api/test-email -H 'Content-Type: application/json' -d '{"to":"you@company.com"}'
+```
+
+**SMTP ที่ใช้ได้**
+- Gmail / Google Workspace: เปิด 2-Step Verification แล้วสร้าง App Password ที่ https://myaccount.google.com/apppasswords ใช้เป็น `SMTP_PASS`
+- Microsoft 365: `smtp.office365.com:587` (ผู้ดูแลต้องเปิด SMTP AUTH ให้บัญชี)
+- หรือบริการอย่าง SendGrid, Mailgun, Amazon SES ที่ให้ค่า SMTP
+
+หมายเหตุ: กำหนดส่งในแอปเป็นเวลาท้องถิ่น เซิร์ฟเวอร์ใช้ `TZ` (ค่าเริ่มต้น Asia/Bangkok) ในการคำนวณเวลาเตือน
+ระหว่างพัฒนา: รัน `cd server && npm start` คู่กับ `npm run dev` (Vite จะส่งต่อ `/api` ไปที่พอร์ต 3000)
 
 ## ติดตั้งเป็นแอป
 - **Claude desktop app (Mac/Windows):** เปิดลิงก์ Artifact ในแอป Claude แล้วกดปุ่ม “ติดตั้งเป็นแอป” ที่หัวแอป ได้ไอคอนของตัวเอง ตัวเลขแจ้งเตือนบน Dock และแจ้งเตือนของระบบ
@@ -23,6 +53,7 @@ npm run build    # ได้ไฟล์ dist/index.html ไฟล์เดี�
 ```
 
 ## โครงสร้าง
+- `server/` – API, ฐานข้อมูล SQLite, ตัวตั้งเวลาและส่งอีเมล (`index.js`, `db.js`, `scheduler.js`, `mailer.js`)
 - `src/App.jsx` – หน้าจอทั้งหมด (รายการงาน, บอร์ด, ผู้รับผิดชอบ, แจ้งเตือน, ฟอร์มแก้ไขงาน)
 - `src/store.js` – ชั้นเก็บข้อมูล: เมื่อรันเองเก็บใน `localStorage`; เมื่อเปิดเป็น Claude Artifact ใช้ฐานข้อมูลที่แชร์กัน
   ถ้าต้องการให้ทีมใช้ร่วมกันบนเซิร์ฟเวอร์ของคุณเอง ให้เปลี่ยน `localStore()` เป็น API/Firebase/Supabase โดยคง `subscribe / save / remove` ไว้

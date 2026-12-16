@@ -70,6 +70,48 @@ function dbStore(db) {
   }
 }
 
+// โหมดเซิร์ฟเวอร์ (โฟลเดอร์ server/): ข้อมูลอยู่ในฐานข้อมูลกลาง ทุกคนเห็นตรงกัน และส่งอีเมลแจ้งเตือนได้
+function apiStore(base) {
+  const subs = {}
+  const load = async col => {
+    const r = await fetch(`${base}/${col}`, { credentials: 'same-origin' })
+    if (!r.ok) throw new Error('HTTP ' + r.status)
+    const list = await r.json()
+    ;(subs[col] || []).forEach(s => s.cb(list))
+  }
+  try {
+    const es = new EventSource(`${base}/events`)
+    es.onmessage = e => { try { const { col } = JSON.parse(e.data); if (subs[col]) load(col).catch(() => {}) } catch {} }
+  } catch {}
+  const call = async (method, url, body) => {
+    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' })
+    if (!r.ok) throw new Error('HTTP ' + r.status)
+  }
+  return {
+    mode: 'server',
+    subscribe(col, cb, onErr) {
+      (subs[col] = subs[col] || []).push({ cb })
+      load(col).catch(e => onErr && onErr(e))
+      return () => {}
+    },
+    async save(col, item) { await call('PUT', `${base}/${col}/${encodeURIComponent(item.id)}`, item); await load(col) },
+    async remove(col, id) { await call('DELETE', `${base}/${col}/${encodeURIComponent(id)}`); await load(col) },
+  }
+}
+
+async function findServer() {
+  if (typeof window === 'undefined' || !/^https?:$/.test(location.protocol)) return null
+  const base = (import.meta.env && import.meta.env.VITE_API_BASE) || './api'
+  try {
+    const ctl = new AbortController()
+    const t = setTimeout(() => ctl.abort(), 2500)
+    const r = await fetch(`${base}/health`, { signal: ctl.signal, credentials: 'same-origin' })
+    clearTimeout(t)
+    if (r.ok && (r.headers.get('content-type') || '').includes('json')) return base
+  } catch {}
+  return null
+}
+
 // คืนค่า store ที่ใช้ได้: ลองฐานข้อมูลแชร์ก่อน ถ้าไม่มี (หรือรอนานเกิน 10 วินาที) ใช้ localStorage
 export async function openStore() {
   // รอให้ runtime ของ Artifact ปรากฏสักครู่ (ถ้ามี)
@@ -85,6 +127,10 @@ export async function openStore() {
       ])
       if (db) return dbStore(db)
     } catch {}
+  }
+  if (!c) {
+    const base = await findServer()
+    if (base) return apiStore(base)
   }
   return localStore()
 }

@@ -1,0 +1,11 @@
+services:
+  tracker:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file: server/.env
+    volumes:
+      - tracker-data:/data
+    restart: unless-stopped
+volumes:
+  tracker-data:
