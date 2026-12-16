@@ -478,11 +478,14 @@ function BoardView({ tasks, memberById, now, setStatus, setEditing }) {
 function PeopleView({ tasks, members, now, save, remove, saveTask, setEditing, toast }) {
   const [name, setName] = useState('')
   const [role, setRole] = useState('')
+  const [email, setEmail] = useState('')
+  const [editM, setEditM] = useState(null)
   const add = e => {
     e.preventDefault()
     if (!name.trim()) return
-    save('members', { id: uid(), name: name.trim(), role: role.trim(), color: members.length % MEMBER_COLORS.length })
-    setName(''); setRole('')
+    if (email.trim() && !EMAIL_RE.test(email.trim())) { toast('รูปแบบอีเมลไม่ถูกต้อง', { kind: 'bad' }); return }
+    save('members', { id: uid(), name: name.trim(), role: role.trim(), email: email.trim(), emailAlerts: true, color: members.length % MEMBER_COLORS.length })
+    setName(''); setRole(''); setEmail('')
   }
   const delMember = m => {
     const theirs = tasks.filter(t => t.assignee === m.id)
@@ -499,7 +502,8 @@ function PeopleView({ tasks, members, now, save, remove, saveTask, setEditing, t
     <section>
       <form className="addm" onSubmit={add}>
         <input id="m-name" value={name} onChange={e => setName(e.target.value)} placeholder="ชื่อสมาชิก" aria-label="ชื่อสมาชิก" />
-        <input id="m-role" value={role} onChange={e => setRole(e.target.value)} placeholder="ตำแหน่ง / หน้าที่ (ไม่บังคับ)" aria-label="ตำแหน่ง" />
+        <input id="m-role" value={role} onChange={e => setRole(e.target.value)} placeholder="ตำแหน่ง / หน้าที่" aria-label="ตำแหน่ง" />
+        <input id="m-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="อีเมล (สำหรับแจ้งเตือน)" aria-label="อีเมล" />
         <button className="primary" type="submit">เพิ่มสมาชิก</button>
       </form>
 
@@ -515,7 +519,8 @@ function PeopleView({ tasks, members, now, save, remove, saveTask, setEditing, t
             <article key={m.id} className="person">
               <header>
                 <Avatar m={m} size={40} />
-                <div className="pn"><b>{m.name}</b><span className="muted small">{m.role || 'สมาชิกทีม'}</span></div>
+                <div className="pn"><b>{m.name}</b><span className="muted small">{m.role || 'สมาชิกทีม'}</span>{m.email ? <span className="muted small em">{m.email}{m.emailAlerts === false ? ' · ปิดอีเมลแจ้งเตือน' : ''}</span> : <span className="muted small em">ยังไม่มีอีเมล</span>}</div>
+                <button className="icon edit" onClick={() => setEditM(m)} aria-label={'แก้ไข ' + m.name} title="แก้ไขข้อมูล"><EditIcon /></button>
                 <button className="icon" onClick={() => delMember(m)} aria-label={'ลบ ' + m.name} title="ลบสมาชิก"><TrashIcon /></button>
               </header>
               <div className="load">
@@ -535,6 +540,8 @@ function PeopleView({ tasks, members, now, save, remove, saveTask, setEditing, t
         })}
       </div>
 
+      {editM && <MemberEditor m={editM} onClose={() => setEditM(null)} onSave={m => { save('members', m); setEditM(null); toast('บันทึกข้อมูล ' + m.name + ' แล้ว') }} toast={toast} />}
+
       {unassigned.length > 0 && (
         <div className="unas">
           <h2>งานที่ยังไม่มีผู้รับผิดชอบ ({unassigned.length})</h2>
@@ -552,6 +559,50 @@ function PeopleView({ tasks, members, now, save, remove, saveTask, setEditing, t
         </div>
       )}
     </section>
+  )
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function EditIcon() {
+  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+}
+
+function MemberEditor({ m, onClose, onSave, toast }) {
+  const [f, setF] = useState({ emailAlerts: true, email: '', role: '', ...m })
+  const set = (k, v) => setF(x => ({ ...x, [k]: v }))
+  useEffect(() => {
+    const onKey = e => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+  const submit = e => {
+    e.preventDefault()
+    if (!f.name.trim()) return
+    if (f.email.trim() && !EMAIL_RE.test(f.email.trim())) { toast('รูปแบบอีเมลไม่ถูกต้อง', { kind: 'bad' }); return }
+    onSave({ ...f, name: f.name.trim(), role: f.role.trim(), email: f.email.trim() })
+  }
+  return (
+    <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <form className="dialog" role="dialog" aria-modal="true" aria-labelledby="mdlg-title" onSubmit={submit}>
+        <h2 id="mdlg-title">แก้ไขสมาชิก</h2>
+        <label className="fld">ชื่อ<input id="me-name" value={f.name} onChange={e => set('name', e.target.value)} required autoFocus /></label>
+        <label className="fld">ตำแหน่ง / หน้าที่<input id="me-role" value={f.role} onChange={e => set('role', e.target.value)} /></label>
+        <label className="fld">อีเมล<input id="me-email" type="email" value={f.email} onChange={e => set('email', e.target.value)} placeholder="name@company.com" /></label>
+        <label className="tgl big"><input type="checkbox" checked={f.emailAlerts !== false} onChange={e => set('emailAlerts', e.target.checked)} /> ส่งอีเมลแจ้งเตือนงานของคนนี้</label>
+        <fieldset className="fld">
+          <legend>สีประจำตัว</legend>
+          <div className="swatches">
+            {MEMBER_COLORS.map((c, i) => (
+              <label key={c} className={'swatch' + (f.color % MEMBER_COLORS.length === i ? ' on' : '')} style={{ background: c }}>
+                <input type="radio" name="mcolor" checked={f.color % MEMBER_COLORS.length === i} onChange={() => set('color', i)} aria-label={'สี ' + (i + 1)} />
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="dfoot"><span className="sp" /><button type="button" className="ghost" onClick={onClose}>ยกเลิก</button><button type="submit" className="primary">บันทึก</button></div>
+      </form>
+    </div>
   )
 }
 

@@ -282,3 +282,13 @@ td.late { color: var(--claret); font-weight: 600 }
 @media (max-width: 600px) { .xlab.xd:not(.xm) { display: none } .xlab.xm { display: block } .chart { gap: 2px } .bstack { margin: 0 12% } }
 
 .dact { display: flex; gap: 8px; flex-wrap: wrap }
+
+/* people management */
+.em { overflow-wrap: anywhere }
+.icon.edit:hover { color: var(--ink); background: var(--band) }
+.tgl.big { font-size: 15px; font-weight: 500 }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap }
+.swatch { width: 36px; height: 36px; border-radius: 50%; cursor: pointer; position: relative; border: 3px solid transparent }
+.swatch.on { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--ink) }
+.swatch input { position: absolute; opacity: 0; inset: 0; margin: 0; min-height: 0; cursor: pointer }
+.swatch:has(input:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px }
