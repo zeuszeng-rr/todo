@@ -345,3 +345,5 @@ fieldset:disabled .rep { opacity: .5 }
 
 .brand { display: flex; align-items: center; gap: 14px }
 .logo { width: clamp(40px, 6vw, 52px); height: clamp(40px, 6vw, 52px); flex: none }
+
+.samplebar { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 20px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 14px }

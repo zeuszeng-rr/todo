@@ -7,6 +7,7 @@ import {
 import DashboardView from './Dashboard.jsx'
 import { exportExcel, saveFile } from './exportExcel.js'
 import CalendarView, { buildIcs } from './Calendar.jsx'
+import { buildSample, isDemo } from './sampleData.js'
 import { initDesktop, setBadge, notify, notifyState, requestNotify, installOffer, doInstall, onPwaInstallable, pwaInstall } from './desktop.js'
 
 const VIEWS = [
@@ -156,7 +157,30 @@ export default function App() {
     if (r === 'saved') toast('ส่งออกปฏิทินแล้ว นำเข้าใน Google Calendar หรือ Outlook ได้')
     else if (r === 'failed') toast('ส่งออกไม่สำเร็จ', { kind: 'bad' })
   }
-  const ctx = { doExportIcs, doExport, things, tasks, members, memberById, now, saveTask, deleteTask, setStatus, setEditing, save, remove, toast }
+  const [sampleBusy, setSampleBusy] = useState(false)
+  const hasDemo = tasks.some(isDemo) || members.some(isDemo) || things.some(isDemo)
+  const loadSample = async () => {
+    setSampleBusy(true)
+    const d = buildSample()
+    try {
+      for (const m of d.members) await store.save('members', m)
+      for (const t of d.tasks) await store.save('tasks', { ...t, updatedAt: Date.now() })
+      for (const t of d.things) await store.save('things', t)
+      toast(`เพิ่มข้อมูลตัวอย่างแล้ว: ${d.tasks.length} งาน, ${d.members.length} คน, ${d.things.length} Things to do`)
+    } catch { toast('เพิ่มข้อมูลตัวอย่างไม่สำเร็จ', { kind: 'bad' }) }
+    setSampleBusy(false)
+  }
+  const clearSample = async () => {
+    setSampleBusy(true)
+    try {
+      for (const t of tasks.filter(isDemo)) await store.remove('tasks', t.id)
+      for (const t of things.filter(isDemo)) await store.remove('things', t.id)
+      for (const m of members.filter(isDemo)) await store.remove('members', m.id)
+      toast('ลบข้อมูลตัวอย่างแล้ว ข้อมูลจริงของคุณยังอยู่ครบ')
+    } catch { toast('ลบไม่สำเร็จ', { kind: 'bad' }) }
+    setSampleBusy(false)
+  }
+  const ctx = { hasDemo, loadSample, clearSample, sampleBusy, doExportIcs, doExport, things, tasks, members, memberById, now, saveTask, deleteTask, setStatus, setEditing, save, remove, toast }
 
   return (
     <div className="app">
@@ -275,7 +299,7 @@ function DueTag({ t, now }) {
 }
 
 // ---------------- To-do list ----------------
-function TodoView({ tasks, members, memberById, now, saveTask, setStatus, setEditing, deleteTask }) {
+function TodoView({ hasDemo, loadSample, clearSample, sampleBusy, tasks, members, memberById, now, saveTask, setStatus, setEditing, deleteTask }) {
   const [q, setQ] = useState('')
   const [who, setWho] = useState('all')
   const [st, setSt] = useState('open')
@@ -335,6 +359,13 @@ function TodoView({ tasks, members, memberById, now, saveTask, setStatus, setEdi
           {list.map(t => <TaskRow key={t.id} t={t} m={memberById[t.assignee]} now={now} setStatus={setStatus} setEditing={setEditing} deleteTask={deleteTask} />)}
         </ul>
       )}
+      <div className="samplebar">
+        <span className="muted small">{hasDemo ? 'มีข้อมูลตัวอย่างอยู่ (ทีมสมมติ 5 คน) ลบออกได้โดยไม่กระทบงานจริง' : 'อยากลองดูแอปเต็มรูปแบบ? เพิ่มงาน ทีม และ Things to do ตัวอย่างได้ งานจริงของคุณจะไม่ถูกแตะ'}</span>
+        <span className="dact">
+          <button className="ghost sm" onClick={loadSample} disabled={sampleBusy}>{sampleBusy ? 'กำลังทำ…' : hasDemo ? 'โหลดตัวอย่างใหม่' : 'เพิ่มข้อมูลตัวอย่าง'}</button>
+          {hasDemo && <button className="ghost sm" onClick={clearSample} disabled={sampleBusy}>ลบข้อมูลตัวอย่าง</button>}
+        </span>
+      </div>
     </section>
   )
 }
