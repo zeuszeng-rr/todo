@@ -4,9 +4,11 @@ import {
   STATUS, PRIORITY, REMIND, MEMBER_COLORS, label, dueMs, remindMs, dueState,
   relTime, fmtDate, toLocalInput, initials,
 } from './utils.js'
+import DashboardView from './Dashboard.jsx'
 import { initDesktop, setBadge, notify, notifyState, requestNotify, installOffer, doInstall, onPwaInstallable, pwaInstall } from './desktop.js'
 
 const VIEWS = [
+  { id: 'dash', label: 'Dashboard' },
   { id: 'todo', label: 'รายการงาน' },
   { id: 'things', label: 'Things to do' },
   { id: 'board', label: 'บอร์ด' },
@@ -187,6 +189,7 @@ export default function App() {
         {!loaded ? <p className="muted pad">กำลังโหลดข้อมูล…</p> : (
           <>
             {view === 'todo' && <TodoView {...ctx} />}
+            {view === 'dash' && <DashboardView {...ctx} />}
             {view === 'things' && <ThingsView {...ctx} />}
             {view === 'board' && <BoardView {...ctx} />}
             {view === 'people' && <PeopleView {...ctx} />}
