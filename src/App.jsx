@@ -519,7 +519,7 @@ function PeopleView({ tasks, members, now, save, remove, saveTask, setEditing, t
             <article key={m.id} className="person">
               <header>
                 <Avatar m={m} size={40} />
-                <div className="pn"><b>{m.name}</b><span className="muted small">{m.role || 'สมาชิกทีม'}</span>{m.email ? <span className="muted small em">{m.email}{m.emailAlerts === false ? ' · ปิดอีเมลแจ้งเตือน' : ''}</span> : <span className="muted small em">ยังไม่มีอีเมล</span>}</div>
+                <div className="pn"><b>{m.name}</b><span className="muted small">{m.role || 'สมาชิกทีม'}</span>{m.email ? <span className="muted small em">{m.email}{m.emailAlerts === false ? ' · ปิดอีเมลแจ้งเตือน' : ' · รายงาน ' + reportLabel(m)}</span> : <span className="muted small em">ยังไม่มีอีเมล</span>}</div>
                 <button className="icon edit" onClick={() => setEditM(m)} aria-label={'แก้ไข ' + m.name} title="แก้ไขข้อมูล"><EditIcon /></button>
                 <button className="icon" onClick={() => delMember(m)} aria-label={'ลบ ' + m.name} title="ลบสมาชิก"><TrashIcon /></button>
               </header>
@@ -562,6 +562,11 @@ function PeopleView({ tasks, members, now, save, remove, saveTask, setEditing, t
   )
 }
 
+const reportLabel = m => {
+  const r = m.reports || { daily: true, weekly: true, monthly: false }
+  const l = [r.daily && 'รายวัน', r.weekly && 'รายสัปดาห์', r.monthly && 'รายเดือน'].filter(Boolean)
+  return l.length ? l.join('/') : 'ไม่รับ'
+}
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 function EditIcon() {
@@ -590,6 +595,15 @@ function MemberEditor({ m, onClose, onSave, toast }) {
         <label className="fld">ตำแหน่ง / หน้าที่<input id="me-role" value={f.role} onChange={e => set('role', e.target.value)} /></label>
         <label className="fld">อีเมล<input id="me-email" type="email" value={f.email} onChange={e => set('email', e.target.value)} placeholder="name@company.com" /></label>
         <label className="tgl big"><input type="checkbox" checked={f.emailAlerts !== false} onChange={e => set('emailAlerts', e.target.checked)} /> ส่งอีเมลแจ้งเตือนงานของคนนี้</label>
+        <fieldset className="fld" disabled={f.emailAlerts === false}>
+          <legend>รายงานสรุปทางอีเมล</legend>
+          <div className="rep">
+            {[['daily', 'รายวัน'], ['weekly', 'รายสัปดาห์'], ['monthly', 'รายเดือน']].map(([k, l]) => {
+              const reports = f.reports || { daily: true, weekly: true, monthly: false }
+              return <label key={k} className="tgl big"><input type="checkbox" checked={!!reports[k]} onChange={e => set('reports', { ...reports, [k]: e.target.checked })} /> {l}</label>
+            })}
+          </div>
+        </fieldset>
         <fieldset className="fld">
           <legend>สีประจำตัว</legend>
           <div className="swatches">

@@ -292,3 +292,5 @@ td.late { color: var(--claret); font-weight: 600 }
 .swatch.on { border-color: var(--yellow); box-shadow: 0 0 0 2px var(--ink) }
 .swatch input { position: absolute; opacity: 0; inset: 0; margin: 0; min-height: 0; cursor: pointer }
 .swatch:has(input:focus-visible) { outline: 3px solid var(--teal); outline-offset: 2px }
+.rep { display: flex; gap: 18px; flex-wrap: wrap }
+fieldset:disabled .rep { opacity: .5 }

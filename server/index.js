@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path'
 import { openDb, COLLECTIONS } from './db.js'
 import { createMailer, taskBlock, esc } from './mailer.js'
 import { startScheduler } from './scheduler.js'
+import { dueReports, teamReport, KINDS } from './reports.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 loadEnv(join(here, '.env'))
@@ -78,6 +79,19 @@ app.post('/api/test-email', async (req, res) => {
     const ok = await mailer.send(to, 'ทดสอบการส่งอีเมลจากระบบติดตามงาน', '<p>ถ้าคุณเห็นอีเมลนี้ แปลว่าตั้งค่า SMTP ถูกต้องแล้ว</p>')
     res.json({ ok, configured: mailer.configured })
   } catch (e) { res.status(500).json({ error: e.message }) }
+})
+
+// ส่งรายงานทั้งทีมทันที (ทดสอบ/ส่งซ้ำ): POST /api/send-report {"kind":"weekly","to":"you@example.com"}
+app.post('/api/send-report', async (req, res) => {
+  const kind = req.body?.kind || 'daily'
+  const to = req.body?.to || env.MANAGER_EMAIL
+  if (!KINDS.includes(kind) || !to) return res.status(400).json({ error: 'ระบุ kind (daily|weekly|monthly) และ to หรือ MANAGER_EMAIL' })
+  const now = Date.now()
+  const force = { ...env, WEEKLY_DAY: new Date(now).getDay(), MONTHLY_DAY: new Date(now).getDate() }
+  const r = dueReports(now, force).find(x => x.kind === kind)
+  const mail = teamReport(r, db.list('tasks'), db.list('members'), now)
+  try { const ok = await mailer.send(to, mail.subject, mail.html); res.json({ ok, subject: mail.subject }) }
+  catch (e) { res.status(500).json({ error: e.message }) }
 })
 
 // ---- หน้าแอป (ไฟล์จาก npm run build) ----
