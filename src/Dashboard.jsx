@@ -5,15 +5,15 @@ import { dueMs, fmtDate, relTime } from './utils.js'
 // คำนวณย้อนหลังจาก createdAt / doneAt ของแต่ละงาน (งานที่ถูกลบจะไม่นับ)
 const DAY = 864e5
 const pad = n => String(n).padStart(2, '0')
-const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+export const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d) }
-const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x }
+export const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x }
 const doneTime = t => (t.status === 'done' ? t.doneAt || t.updatedAt || t.createdAt || 0 : null)
 const isOpenAt = (t, ref) => (t.createdAt || 0) <= ref && !(t.status === 'done' && doneTime(t) <= ref)
 const dayLabel = d => d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })
 const longLabel = d => d.toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
-function snapshot(tasks, day, now) {
+export function snapshot(tasks, day, now) {
   const start = day.getTime()
   const end = start + DAY - 1
   const ref = Math.min(end, now)
@@ -25,7 +25,7 @@ function snapshot(tasks, day, now) {
   return { open, overdue, dueToday, done, created, ref }
 }
 
-export default function DashboardView({ tasks, members, memberById, now, setEditing, toast }) {
+export default function DashboardView({ doExport, tasks, members, memberById, now, setEditing, toast }) {
   const todayKey = keyOf(new Date(now))
   const [dayKey, setDayKey] = useState(todayKey)
   const [range, setRange] = useState(14)
@@ -97,7 +97,10 @@ export default function DashboardView({ tasks, members, memberById, now, setEdit
           <button className="icon nav" onClick={() => setDayKey(keyOf(addDays(day, 1)))} disabled={isToday} aria-label="วันถัดไป">›</button>
           {!isToday && <button className="ghost sm" onClick={() => setDayKey(todayKey)}>วันนี้</button>}
         </div>
-        <button className="primary" onClick={copyReport}>คัดลอกสรุปรายวัน</button>
+        <span className="dact">
+          <button className="ghost" onClick={doExport}>Export Excel</button>
+          <button className="primary" onClick={copyReport}>คัดลอกสรุปรายวัน</button>
+        </span>
       </div>
 
       <h2 className="dhead">{headline}</h2>

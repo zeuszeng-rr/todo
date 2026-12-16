@@ -280,3 +280,5 @@ td.late { color: var(--claret); font-weight: 600 }
 
 .xlab:not(.xd) { display: none }
 @media (max-width: 600px) { .xlab.xd:not(.xm) { display: none } .xlab.xm { display: block } .chart { gap: 2px } .bstack { margin: 0 12% } }
+
+.dact { display: flex; gap: 8px; flex-wrap: wrap }

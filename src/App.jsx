@@ -5,6 +5,7 @@ import {
   relTime, fmtDate, toLocalInput, initials,
 } from './utils.js'
 import DashboardView from './Dashboard.jsx'
+import { exportExcel } from './exportExcel.js'
 import { initDesktop, setBadge, notify, notifyState, requestNotify, installOffer, doInstall, onPwaInstallable, pwaInstall } from './desktop.js'
 
 const VIEWS = [
@@ -143,7 +144,12 @@ export default function App() {
   const openCount = total - done
   const pct = total ? Math.round((done / total) * 100) : 0
 
-  const ctx = { things, tasks, members, memberById, now, saveTask, deleteTask, setStatus, setEditing, save, remove, toast }
+  const doExport = async () => {
+    const r = await exportExcel({ tasks, members, things })
+    if (r === 'saved') toast('ส่งออกไฟล์ Excel แล้ว')
+    else if (r === 'failed') toast('ส่งออกไม่สำเร็จ ลองเปิดแอปในเบราว์เซอร์บนคอมพิวเตอร์', { kind: 'bad' })
+  }
+  const ctx = { doExport, things, tasks, members, memberById, now, saveTask, deleteTask, setStatus, setEditing, save, remove, toast }
 
   return (
     <div className="app">
@@ -158,6 +164,7 @@ export default function App() {
             </div>
             <div className="actions">
               {(offer || pwa) && <button className="ghost light" onClick={install}>{offer === 'open' ? 'เปิดแอป' : 'ติดตั้งเป็นแอป'}</button>}
+              <button className="ghost light" onClick={doExport} disabled={!loaded}>Export Excel</button>
               <claude-share></claude-share>
               <button className="bell" onClick={() => go('alerts')} aria-label={`แจ้งเตือน ${alertCount} รายการ`}>
                 <BellIcon />{alertCount > 0 && <span className="badge">{alertCount}</span>}
