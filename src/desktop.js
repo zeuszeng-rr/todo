@@ -19,24 +19,12 @@ export function drawIcon(size = 256) {
   const c = document.createElement('canvas')
   c.width = c.height = size
   const g = c.getContext('2d')
-  const s = size / 256
+  const k = size / 64
   g.fillStyle = '#11263a'
+  g.beginPath(); g.roundRect(0, 0, size, size, 14 * k); g.fill()
+  g.strokeStyle = '#f5d82a'; g.lineWidth = 5 * k; g.lineCap = 'round'; g.lineJoin = 'round'
   g.beginPath()
-  g.roundRect(0, 0, size, size, 56 * s)
-  g.fill()
-  g.fillStyle = '#ffffff'
-  ;[[64, 70], [64, 128], [64, 186]].forEach(([x, y]) => { g.beginPath(); g.roundRect(x * s, (y - 9) * s, 18 * s, 18 * s, 5 * s); g.fill() })
-  g.fillRect(98 * s, 63 * s, 62 * s, 14 * s)
-  g.fillRect(98 * s, 121 * s, 50 * s, 14 * s)
-  g.fillRect(98 * s, 179 * s, 40 * s, 14 * s)
-  g.strokeStyle = '#f5d82a'
-  g.lineWidth = 22 * s
-  g.lineCap = 'round'
-  g.lineJoin = 'round'
-  g.beginPath()
-  g.moveTo(140 * s, 150 * s)
-  g.lineTo(170 * s, 182 * s)
-  g.lineTo(212 * s, 112 * s)
+  ;[[10, 34], [21, 34], [26, 22], [34, 44], [40, 30], [44, 34], [54, 34]].forEach(([x, y], i) => (i ? g.lineTo(x * k, y * k) : g.moveTo(x * k, y * k)))
   g.stroke()
   return c.toDataURL('image/png')
 }

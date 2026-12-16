@@ -342,3 +342,6 @@ fieldset:disabled .rep { opacity: .5 }
   .cgrid.week .chip-t { height: auto; padding: 2px 4px; background: var(--band); border-left-width: 3px }
   .cgrid.week .chip-t span { display: block; font-size: 11px }
 }
+
+.brand { display: flex; align-items: center; gap: 14px }
+.logo { width: clamp(40px, 6vw, 52px); height: clamp(40px, 6vw, 52px); flex: none }

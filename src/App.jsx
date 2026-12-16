@@ -164,7 +164,7 @@ export default function App() {
         <div className="wrap">
           <div className="titlebar">
             <div>
-              <h1>TaskPulse</h1>
+              <h1 className="brand"><Logo />TaskPulse</h1>
               <p className="sub">
                 ติดตามงานโปรเจกต์ · {store ? (store.mode === 'shared' ? 'ข้อมูลแชร์กับทุกคนที่เปิดหน้านี้ อัปเดตแบบสด' : store.mode === 'server' ? 'เชื่อมต่อเซิร์ฟเวอร์ของทีม ข้อมูลอัปเดตแบบสด' : 'บันทึกไว้ในเบราว์เซอร์นี้') : 'กำลังเชื่อมต่อ…'}
               </p>
@@ -239,6 +239,15 @@ export default function App() {
 
 function Stat({ n, l, hot }) {
   return <div className={'stat' + (hot ? ' hot' : '')}><b>{n}</b><span className="l">{l}</span></div>
+}
+
+function Logo() {
+  return (
+    <svg className="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#f5d82a" />
+      <path d="M10 34h11l5-12 8 22 6-14 4 4h10" fill="none" stroke="#11263a" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
 }
 
 function BellIcon() {
